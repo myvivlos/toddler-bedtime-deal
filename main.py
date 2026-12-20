@@ -15,6 +15,7 @@ TODDLER_LINE: str = (
 CHAR_LIMITS: tuple[int, int] = (1, 120)
 OUTPUT_FILENAME: str = "entry.txt"
 DEFAULT_OUTPUT_DIR: str = "/output"
+EXPECTED_SHA256: str = "a3ffa7b5d7b0e54df96a195e4d065bdb7fac2f2f5cbcfb30cb91ea6f3a5ef356"
 LINE_BREAK_CHARS: tuple[str, ...] = (
     "\n",
     "\r",
@@ -77,6 +78,13 @@ def main() -> None:
     """Run the entry program, writing to MAKEFUN_OUTPUT_DIR (default /output)."""
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or DEFAULT_OUTPUT_DIR
     out_path = write_entry(out_dir)
+    if os.environ.get("MAKEFUN_VERIFY") == "1":
+        raw = out_path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != EXPECTED_SHA256:
+            raise SystemExit(
+                f"Verification error: sha256 {digest} does not match expected {EXPECTED_SHA256}."
+            )
     if os.environ.get("MAKEFUN_VERBOSE") == "1":
         raw = out_path.read_bytes()
         text = raw.decode("utf-8")
