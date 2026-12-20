@@ -2,7 +2,8 @@
 
 Validates the single-line entry against the competition gate and writes it as
 UTF-8 bytes (with no trailing newline) to ``$MAKEFUN_OUTPUT_DIR/entry.txt``
-(default ``/output/entry.txt``).
+(default ``/output/entry.txt``). When ``MAKEFUN_VERIFY=1``, it re-reads the
+written file and checks its sha256 against ``EXPECTED_SHA256``.
 """
 
 import hashlib
